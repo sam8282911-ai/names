@@ -1,8 +1,8 @@
 // 성도님들 이름 외우기: 앱 파일을 기기에 저장해 두고, 인터넷이 없어도 열리게 해요.
 // 사진과 성함은 이 파일과 상관없이 쓰시는 기기 안에만 저장돼요.
-// 앱을 고쳐서 다시 올릴 때는 index.html과 함께 이 파일의 VERSION을 하나 올려서(v6 → v7) 올리면
+// 앱을 고쳐서 다시 올릴 때는 index.html과 함께 이 파일의 VERSION을 하나 올려서(v7 → v8) 올리면
 // 모든 기기에 '새 버전이 나왔어요 · 지금 업데이트' 알림이 떠요.
-const VERSION = 'v6';
+const VERSION = 'v7';
 const PREFIX = 'names-';
 const APP = PREFIX + 'app-' + VERSION, FONTS = PREFIX + 'fonts';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
@@ -19,7 +19,10 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
-self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
+self.addEventListener('message', e => {
+  if (e.data === 'skipWaiting') self.skipWaiting();
+  else if (e.data === 'version' && e.source) e.source.postMessage({ version: VERSION });   // 앱이 자기 버전과 비교해요
+});
 
 self.addEventListener('fetch', e => {
   const req = e.request;

@@ -495,6 +495,10 @@ body[data-view="crop"] .upd-bar{display:none}
 .wmeta{display:block;color:var(--muted);font-size:13px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.star-glow .wcard.vip .ph{box-shadow:0 0 0 3px #e6b422,0 0 8px 2px rgba(230,180,34,.4);animation:vip-glow 2.4s ease-in-out infinite}
 
+.inst-btn{flex:none;position:relative;display:inline-flex;align-items:center;height:30px;margin:-3px auto -3px 0;padding:0 12px;border-radius:99px;background:var(--heart);color:var(--on-heart);font-size:13.5px;font-weight:800;white-space:nowrap}
+.inst-btn::after{content:"";position:absolute;inset:-8px -4px}
+@media (max-width:359px){.who-btn,.inst-btn{padding:0 9px;font-size:12.5px}.who-btn svg{display:none}.news{padding:0 8px}}
+
 /* 주요 인물: 별표 · 번쩍임 */
 .star-switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card-2);font-size:15px;font-weight:800;color:var(--ink);cursor:pointer}
 .star-switch b{color:#c99512}
@@ -522,7 +526,7 @@ body.star-glow .pcard.vip .ph::after,body.star-glow .q-photo.vip::after{content:
     </div>
     <div class="brand-sub">
       <p class="tagline" id="home-sub">한 분 한 분, 이름으로 인사드리기</p>
-      <button type="button" class="who-btn" data-act="who-open"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.6 15.6L20 20"/></svg>누구시더라?</button><a class="news" href="#updates" id="news-pill"><span class="dot" id="news-dot" hidden></span>새 소식 <span class="notranslate" translate="no" data-ver></span></a>
+      <button type="button" class="who-btn" data-act="who-open"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.6 15.6L20 20"/></svg>누구시더라?</button><button type="button" class="inst-btn" data-act="install" id="home-install" hidden>앱 설치</button><a class="news" href="#updates" id="news-pill"><span class="dot" id="news-dot" hidden></span>새 소식 <span class="notranslate" translate="no" data-ver></span></a>
     </div>
   </header>
 
@@ -543,7 +547,7 @@ body.star-glow .pcard.vip .ph::after,body.star-glow .q-photo.vip::after{content:
 
     <div class="notice demo after-card" id="demo-note" hidden>
       <p><b>지금 보이는 분들은 예시 교인이에요.</b> 우리 교회 성도님 사진을 넣으면 예시는 지울 수 있어요.</p>
-      <div class="row"><a class="btn small primary" href="#add">사진 넣기</a><button type="button" class="btn small ghost" data-act="clear-demo">예시 지우기</button></div>
+      <div class="row"><a class="btn small primary" href="#add">사진 찍기</a><button type="button" class="btn small ghost" data-act="clear-demo">예시 지우기</button></div>
     </div>
     <div class="notice after-card" id="install-note" hidden>
       <p><b>홈 화면에 설치해 두면 앱처럼 바로 열려요.</b> 인터넷이 없어도 열리고, 새 버전도 앱 안에서 바로 받아요.</p>
@@ -600,7 +604,7 @@ body.star-glow .pcard.vip .ph::after,body.star-glow .q-photo.vip::after{content:
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
     <b>아직 성도님 사진이 없어요</b>
     <p>사진을 넣으면 여기에 바로 얼굴이 나와요.</p>
-    <div class="row"><a class="btn primary" href="#add">사진 넣기</a><button type="button" class="btn" data-act="seed-demo">예시로 먼저 해보기</button></div>
+    <div class="row"><a class="btn primary" href="#add">사진 찍기</a><button type="button" class="btn" data-act="seed-demo">예시로 먼저 해보기</button></div>
   </div>
 
   <footer class="credit" aria-label="만든 사람">
@@ -642,7 +646,7 @@ body.star-glow .pcard.vip .ph::after,body.star-glow .q-photo.vip::after{content:
 
 <!-- ============ ADD ============ -->
 <section class="view" id="view-add" data-view="add" hidden>
-  <h1 class="h1">사진 넣기</h1>
+  <h1 class="h1">사진 찍기</h1>
   <p class="lead">사진을 찍어 올리고, 얼굴을 네모에 맞춘 뒤 직분과 성함을 적으면 저장돼요. 사진과 성함은 이 기기 안에만 남아요.</p>
   <div class="notice demo flush" id="add-demo-note" hidden>
     <p>지금 예시 교인 <b id="add-demo-n">0</b>분이 들어 있어요. 우리 교회 분을 넣으면 예시를 지울지 여쭤볼게요.</p>
@@ -832,7 +836,7 @@ body.star-glow .pcard.vip .ph::after,body.star-glow .q-photo.vip::after{content:
   <div class="tabbar-in">
     <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 20.3l-1.2-1.1C6.3 15.2 3.3 12.5 3.3 9.2 3.3 6.5 5.4 4.4 8 4.4c1.5 0 3 .7 4 1.8 1-1.1 2.5-1.8 4-1.8 2.6 0 4.7 2.1 4.7 4.8 0 3.3-3 6-7.5 10z"/></svg>복습</a>
     <a href="#list" data-tab="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3.5 5.5c2.8-1.2 5.8-1.2 8.5.6 2.7-1.8 5.7-1.8 8.5-.6v13.4c-2.8-1.1-5.8-1.1-8.5.6-2.7-1.7-5.7-1.7-8.5-.6zM12 6.1v13.4"/></svg>요람</a>
-    <a href="#add" data-tab="add"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>사진 넣기</a>
+    <a href="#add" data-tab="add"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.5-2h4.6l1.5 2h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg>사진 찍기</a>
     <a href="#prefs" data-tab="prefs"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></svg>설정</a>
   </div>
 </nav>
@@ -1716,7 +1720,7 @@ function renderWho() {
   em.hidden = list.length > 0;
   em.innerHTML = all.length
     ? '<b>맞는 분이 없어요</b><p>다른 소속이나 직분을 눌러 보세요.</p><button type="button" class="btn small" data-act="who-reset">처음부터</button>'
-    : '<b>아직 넣은 분이 없어요</b><p>사진을 넣으면 여기서 찾을 수 있어요.</p><a class="btn primary" href="#add">사진 넣기</a>';
+    : '<b>아직 넣은 분이 없어요</b><p>사진을 넣으면 여기서 찾을 수 있어요.</p><a class="btn primary" href="#add">사진 찍기</a>';
 }
 // 찾아보신 분은 아직 잘 모르는 분이라, 다음 복습 때 한 번 더 나오게 해요.
 function lookedUp(id) {
@@ -2234,6 +2238,7 @@ function drawInstall() {
   $('#install-android').hidden = !(show && !IS_IOS && !installEvt);
   const touch = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   $('#install-note').hidden = !(show && touch && !settings.installHide && state.people.length > 0);
+  $('#home-install').hidden = !show;
   $('#install-note-go').textContent = installEvt ? '지금 설치' : '설치 방법 보기';
 }
 async function installApp() {
@@ -2252,6 +2257,12 @@ function setupSW() {
   $('#upd-how').textContent = '새 버전이 나오면 화면 위에 알림이 떠요. ‘지금 업데이트’를 누르면 바로 바뀌어요. 넣어 두신 사진과 기록은 그대로 남아요.';
   const hadCtl = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtl) { swUpdReady = true; showUpdBar(); } });
+  // 앱을 여는 사이에 새 버전이 먼저 자리를 잡았으면(위 알림을 놓쳤으면), 저장된 버전과 비교해서 알려 드려요.
+  if (hadCtl) {
+    navigator.serviceWorker.addEventListener('message', e => { const v = e.data && e.data.version; if (v && v !== APP_VER) { swUpdReady = true; showUpdBar(); } });
+    if (navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
+    try { navigator.serviceWorker.controller.postMessage('version'); } catch (e) {}
+  }
   navigator.serviceWorker.register('sw.js').then(reg => {
     const check = () => { reg.update().catch(() => {}); };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
@@ -2559,6 +2570,10 @@ function wire() {
 /* ---------- 개발자 표시 · 버전 ----------
    명판과 저작권 줄은 HTML이 아니라 이 코드가 그려 넣어요. 표시가 지워지거나, 글이 바뀌거나, 가려지면 앱을 멈춰요. */
 const CHANGES = [
+  ['v7', '2026.12.4', [
+    '첫 화면 위쪽에 ‘앱 설치’ 단추를 넣었어요. 안드로이드는 누르면 바로 설치되고, 아이폰은 설치 방법이 나와요.',
+    '‘사진 넣기’를 ‘사진 찍기’로 이름을 바꾸고, 아래 메뉴 그림도 카메라로 바꿨어요.'
+  ]],
   ['v6', '2026.12.4', [
     '첫 화면 위쪽에 ‘누구시더라?’ 단추를 넣었어요. 앞에 계신 분 성함이 바로 떠오르지 않을 때 누르세요.',
     '소속 → 구역 → 직분을 차례로 누르면 몇 분만 큰 사진으로 남아요. 메모에 적어 둔 말로도 찾을 수 있어요.',
