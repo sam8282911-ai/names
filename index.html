@@ -475,6 +475,26 @@ body[data-view="crop"] .upd-bar{display:none}
 .chip-preview span{height:30px;padding:0 10px;border-radius:99px;border:1.5px solid var(--line);font-size:13px;font-weight:800;color:var(--muted);display:inline-flex;align-items:center}
 #td textarea{min-height:120px}
 
+/* 누구시더라? 빠른 찾기 */
+.who-btn{flex:none;position:relative;display:inline-flex;align-items:center;gap:5px;height:30px;margin:-3px 0;padding:0 12px 0 10px;border-radius:99px;border:1.5px solid var(--heart);background:var(--heart-soft);color:var(--heart-ink);font-size:13.5px;font-weight:800;white-space:nowrap}
+.who-btn svg{width:15px;height:15px;flex:none}
+.who-btn::after{content:"";position:absolute;inset:-8px -4px}
+.brand-sub .tagline{flex:1}
+@media (max-width:479px){.brand-sub .tagline{display:none}}
+#view-who .chips{flex-wrap:wrap;overflow:visible;padding-top:10px}
+.who-search{display:block;width:100%;margin-top:12px}
+.who-tools{margin-top:10px}
+.who-tools .btn{margin-left:auto}
+.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin-top:14px}
+@media (min-width:560px){.wgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+.wcard{display:grid;gap:3px;align-content:start;text-align:left;min-width:0}
+.wcard .ph{position:relative;display:block;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:var(--card-2)}
+.wcard .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.wname{display:block;margin-top:5px;font-family:var(--f-display);font-size:22px;line-height:1.15;overflow-wrap:anywhere}
+.wname small{font-family:inherit;font-size:15px;color:var(--heart-ink);margin-left:5px}
+.wmeta{display:block;color:var(--muted);font-size:13px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.star-glow .wcard.vip .ph{box-shadow:0 0 0 3px #e6b422,0 0 8px 2px rgba(230,180,34,.4);animation:vip-glow 2.4s ease-in-out infinite}
+
 /* 주요 인물: 별표 · 번쩍임 */
 .star-switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card-2);font-size:15px;font-weight:800;color:var(--ink);cursor:pointer}
 .star-switch b{color:#c99512}
@@ -502,7 +522,7 @@ body.star-glow .pcard.vip .ph::after,body.star-glow .q-photo.vip::after{content:
     </div>
     <div class="brand-sub">
       <p class="tagline" id="home-sub">한 분 한 분, 이름으로 인사드리기</p>
-      <a class="news" href="#updates" id="news-pill"><span class="dot" id="news-dot" hidden></span>새 소식 <span class="notranslate" translate="no" data-ver></span></a>
+      <button type="button" class="who-btn" data-act="who-open"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.6 15.6L20 20"/></svg>누구시더라?</button><a class="news" href="#updates" id="news-pill"><span class="dot" id="news-dot" hidden></span>새 소식 <span class="notranslate" translate="no" data-ver></span></a>
     </div>
   </header>
 
@@ -590,6 +610,19 @@ body.star-glow .pcard.vip .ph::after,body.star-glow .q-photo.vip::after{content:
 </section>
 
 <!-- ============ DIRECTORY ============ -->
+<!-- ============ WHO: 누구시더라? ============ -->
+<section class="view wide" id="view-who" data-view="who" hidden>
+  <div class="list-head"><h1 class="h1">누구시더라?</h1><span class="count" id="who-count"></span></div>
+  <p class="lead">소속과 직분을 차례로 누르면 몇 분만 남아요. 사진을 누르면 자세히 보여요.</p>
+  <div class="chips" id="who-top" aria-label="소속 고르기"></div>
+  <div class="chips" id="who-sub" aria-label="소속 안에서 좁히기" hidden></div>
+  <div class="chips title-chips" id="who-title" aria-label="직분 고르기" hidden></div>
+  <input type="search" class="search who-search" id="who-search" placeholder="성함·메모로 찾기 (예: 안경, 성가대)" aria-label="성함이나 메모로 찾기" autocomplete="off" enterkeyhint="search">
+  <div class="row who-tools"><span class="hint">찾아보신 분은 다음 복습 때 한 번 더 나와요.</span><button type="button" class="btn small ghost" data-act="who-reset" id="who-reset" hidden>처음부터</button></div>
+  <div class="wgrid" id="who-grid"></div>
+  <div class="empty" id="who-empty" hidden></div>
+</section>
+
 <section class="view wide" id="view-list" data-view="list" hidden>
   <div class="list-head"><h1 class="h1">요람</h1><span class="count" id="list-count"></span></div>
   <div class="notice flush" id="list-backup-note" hidden>
@@ -1633,6 +1666,66 @@ function saveTitleEditor(e) {
   toast('직분 버튼을 저장했어요');
 }
 
+/* ---------- 누구시더라? 빠른 찾기 ---------- */
+const who = { top: null, sub: null, title: null };
+// '2교구 1구역' → ['2교구', '1구역'], '2교구3구역' → ['2교구', '3구역'], '청년부' → ['청년부', '']
+function splitGroup(g) {
+  g = (g || '').trim();
+  if (!g) return ['', ''];
+  const i = g.search(/\s/);
+  if (i > 0) return [g.slice(0, i), g.slice(i).trim()];
+  const m = g.match(/^(\d+\s*(?:교구|지구))(.+)$/);
+  return m ? [m[1], m[2]] : [g, ''];
+}
+function resetWho() { who.top = who.sub = who.title = null; $('#who-search').value = ''; }
+const whoCard = p => '<button type="button" class="wcard' + (p.star ? ' vip' : '') + '" data-who="' + esc(p.id) + '"><span class="ph"><img src="' + esc(photoURL(p)) + '" alt="" loading="lazy">' + (p.demo ? '<span class="demo-badge">예시</span>' : '') + vipBadge(p) + '</span><span class="wname">' + esc(p.name) + (p.title ? '<small>' + esc(p.title) + '</small>' : '') + (p.star ? '<span class="sr-only"> 주요 인물</span>' : '') + '</span><span class="wmeta">' + esc(p.group || '소속 없음') + (p.memo ? ' · ' + esc(p.memo) : '') + '</span></button>';
+function renderWho() {
+  const all = state.people, q = $('#who-search').value.trim().toLowerCase();
+  const tops = new Map();
+  for (const p of all) { const t = splitGroup(p.group)[0]; tops.set(t, (tops.get(t) || 0) + 1); }
+  if (who.top !== null && !tops.has(who.top)) { who.top = null; who.sub = null; }
+  const topNames = [...tops.keys()].sort((a, b) => ((a === '') - (b === '')) || collator.compare(a, b));
+  $('#who-top').innerHTML = ['<button type="button" class="chip" data-wtop="*" aria-pressed="' + (who.top === null) + '">전체 ' + all.length + '</button>']
+    .concat(topNames.map(t => '<button type="button" class="chip" data-wtop="' + esc(t) + '" aria-pressed="' + (who.top === t) + '">' + esc(t || '소속 없음') + ' ' + tops.get(t) + '</button>')).join('');
+  const inTop = who.top === null ? all : all.filter(p => splitGroup(p.group)[0] === who.top);
+  const subs = new Map();
+  for (const p of inTop) { const s2 = splitGroup(p.group)[1]; if (s2) subs.set(s2, (subs.get(s2) || 0) + 1); }
+  const subN = [...subs.values()].reduce((a, b) => a + b, 0);
+  const showSub = who.top !== null && subs.size > 0 && (subs.size >= 2 || subN < inTop.length);
+  if (!showSub || (who.sub !== null && !subs.has(who.sub))) who.sub = null;
+  const sb = $('#who-sub');
+  sb.hidden = !showSub;
+  sb.innerHTML = !showSub ? '' : ['<button type="button" class="chip" data-wsub="*" aria-pressed="' + (who.sub === null) + '">' + esc(who.top || '소속 없음') + ' 전체</button>']
+    .concat([...subs.keys()].sort(collator.compare).map(x => '<button type="button" class="chip" data-wsub="' + esc(x) + '" aria-pressed="' + (who.sub === x) + '">' + esc(x) + ' ' + subs.get(x) + '</button>')).join('');
+  const base = who.sub === null ? inTop : inTop.filter(p => splitGroup(p.group)[1] === who.sub);
+  const tcount = new Map();
+  for (const p of base) if (p.title) tcount.set(p.title, (tcount.get(p.title) || 0) + 1);
+  const titles = [...tcount.keys()].sort((a, b) => rank(a) - rank(b) || collator.compare(a, b));
+  if (titles.length < 2 || (who.title !== null && !tcount.has(who.title))) who.title = null;
+  const tt = $('#who-title');
+  tt.hidden = titles.length < 2;
+  tt.innerHTML = titles.length < 2 ? '' : ['<button type="button" class="chip" data-wtitle="*" aria-pressed="' + (who.title === null) + '">직분 전체</button>']
+    .concat(titles.map(t => '<button type="button" class="chip" data-wtitle="' + esc(t) + '" aria-pressed="' + (who.title === t) + '">' + esc(t) + ' ' + tcount.get(t) + '</button>')).join('');
+  const list = base.filter(p => (who.title === null || p.title === who.title) && (!q || [p.name, p.title, p.group, p.family, p.memo].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => (!!b.star - !!a.star) || byGroupRankName(a, b));
+  const filtered = who.top !== null || who.title !== null || !!q;
+  $('#who-count').textContent = filtered ? '전체 ' + all.length + '분 중 ' + list.length + '분' : '전체 ' + all.length + '분';
+  $('#who-reset').hidden = !filtered;
+  $('#who-grid').innerHTML = list.map(whoCard).join('');
+  const em = $('#who-empty');
+  em.hidden = list.length > 0;
+  em.innerHTML = all.length
+    ? '<b>맞는 분이 없어요</b><p>다른 소속이나 직분을 눌러 보세요.</p><button type="button" class="btn small" data-act="who-reset">처음부터</button>'
+    : '<b>아직 넣은 분이 없어요</b><p>사진을 넣으면 여기서 찾을 수 있어요.</p><a class="btn primary" href="#add">사진 넣기</a>';
+}
+// 찾아보신 분은 아직 잘 모르는 분이라, 다음 복습 때 한 번 더 나오게 해요.
+function lookedUp(id) {
+  const p = state.map.get(id);
+  if (!p) return;
+  if (p.seen > 0 && p.due > Date.now()) { p.due = Date.now(); p.updated = Date.now(); try { DB.putMany([p]).catch(() => {}); } catch (e) {} }
+  openPerson(id);
+}
+
 /* ---------- person sheet ---------- */
 function openPerson(id) {
   const p = state.map.get(id);
@@ -2260,9 +2353,9 @@ async function clearAll() {
 }
 
 /* ---------- routing ---------- */
-const VIEWS = ['home', 'list', 'add', 'review', 'crop', 'prefs', 'updates'];
-const TAB_OF = { review: 'add', crop: 'add', updates: 'prefs' };
-const RENDER = { home: showHome, list: renderList, add: renderAdd, review: renderReview, crop: renderCrop, prefs: renderPrefs, updates: renderUpdates };
+const VIEWS = ['home', 'who', 'list', 'add', 'review', 'crop', 'prefs', 'updates'];
+const TAB_OF = { who: 'home', review: 'add', crop: 'add', updates: 'prefs' };
+const RENDER = { home: showHome, who: renderWho, list: renderList, add: renderAdd, review: renderReview, crop: renderCrop, prefs: renderPrefs, updates: renderUpdates };
 function route() {
   if (lockedOut) return;
   let v = location.hash.replace(/^#/, '') || 'home';
@@ -2326,6 +2419,8 @@ const ACTIONS = {
   'snap-in': () => zoomStep(1),
   'snap-out': () => zoomStep(-1),
   'snap-rotate': rotateCrop,
+  'who-open': () => { resetWho(); go('who'); },
+  'who-reset': () => { resetWho(); renderWho(); },
   'pd-close': () => $('#pd').close(),
   'pd-delete': deleteEditing,
   'export': exportBackup,
@@ -2352,6 +2447,14 @@ function wire() {
     if (t.closest('[data-starchip]')) { state.listStar = !state.listStar; state.listGroup = null; renderList(); return; }
     const tch = t.closest('[data-tchip]');
     if (tch) { const v = tch.dataset.tchip; state.listTitle = v === '*' || state.listTitle === v ? null : v; renderList(); return; }
+    const wt = t.closest('[data-wtop]');
+    if (wt) { const v = wt.dataset.wtop; who.top = v === '*' || who.top === v ? null : v; who.sub = null; renderWho(); return; }
+    const ws = t.closest('[data-wsub]');
+    if (ws) { const v = ws.dataset.wsub; who.sub = v === '*' || who.sub === v ? null : v; renderWho(); return; }
+    const wti = t.closest('[data-wtitle]');
+    if (wti) { const v = wti.dataset.wtitle; who.title = v === '*' || who.title === v ? null : v; renderWho(); return; }
+    const wc = t.closest('[data-who]');
+    if (wc) { lookedUp(wc.dataset.who); return; }
     const pick = t.closest('[data-pick]');
     if (pick) { choose(pick.dataset.pick); return; }
     const person = t.closest('[data-person]');
@@ -2396,6 +2499,7 @@ function wire() {
   window.addEventListener('hashchange', route);
   window.addEventListener('resize', () => { if (state.view === 'crop') layoutCrop(false); });
   $('#list-search').addEventListener('input', renderList);
+  $('#who-search').addEventListener('input', renderWho);
   $('#dense-list').addEventListener('change', e => { settings.denseList = e.target.checked; saveSettings(); $('#view-list').classList.toggle('dense', settings.denseList); });
   $('#hide-names').addEventListener('change', e => {
     settings.hideNames = e.target.checked; saveSettings();
@@ -2455,6 +2559,11 @@ function wire() {
 /* ---------- 개발자 표시 · 버전 ----------
    명판과 저작권 줄은 HTML이 아니라 이 코드가 그려 넣어요. 표시가 지워지거나, 글이 바뀌거나, 가려지면 앱을 멈춰요. */
 const CHANGES = [
+  ['v6', '2026.12.4', [
+    '첫 화면 위쪽에 ‘누구시더라?’ 단추를 넣었어요. 앞에 계신 분 성함이 바로 떠오르지 않을 때 누르세요.',
+    '소속 → 구역 → 직분을 차례로 누르면 몇 분만 큰 사진으로 남아요. 메모에 적어 둔 말로도 찾을 수 있어요.',
+    '‘누구시더라?’에서 찾아보신 분은 다음 복습 때 한 번 더 나와요.'
+  ]],
   ['v5', '2026.12.4', [
     '요람에서 소속을 고른 뒤 직분 버튼을 한 번 더 누르면 몇 분만 남아요. 앞에 계신 분 성함이 바로 떠오르지 않을 때 빨리 찾아요. 예: 2교구 → 권사',
     '요람의 ‘사진 작게’를 켜면 한 화면에 더 많은 분이 보여요.',
