@@ -371,6 +371,8 @@ dialog::backdrop{background:var(--scrim)}
 .pd-more{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pd-photo{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--card-2);align-self:start}
 .pd-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.tel-row{display:flex;gap:8px;min-width:0}.tel-row input{flex:1}.tel-row .btn{flex:none;align-self:center}
+.tel-link{color:var(--heart);font-weight:800;text-decoration:underline}
 .pd-photo .pd-nophoto{position:absolute;top:6px;right:6px;background:var(--card);color:var(--miss);border-radius:8px;font-size:12px;font-weight:800;padding:4px 7px}
 .pd-photo label{position:absolute;left:6px;right:6px;bottom:6px;background:var(--card);border-radius:8px;font-size:12px;font-weight:800;text-align:center;padding:5px 4px;cursor:pointer}
 .pd-stats{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -698,7 +700,7 @@ body.star-glow .pcard.vip .ph::after,body.star-glow .q-photo.vip::after{content:
 <!-- ============ REVIEW (bulk import) ============ -->
 <section class="view wide" id="view-review" data-view="review" hidden>
   <h1 class="h1">사진 <span id="rv-count">0</span>장 확인</h1>
-  <p class="lead">성함 칸만 채우면 돼요. 엑셀 명단을 복사해서 첫 번째 성함 칸에 붙여넣으면 성함·직분·소속·가족 순서로 아래 칸까지 차례대로 채워져요.</p>
+  <p class="lead">성함 칸만 채우면 돼요. 엑셀 명단을 복사해서 첫 번째 성함 칸에 붙여넣으면 성함·직분·소속·가족·전화번호 순서로 아래 칸까지 차례대로 채워져요.</p>
   <div class="rv-bar">
     <label class="field inline"><span>소속 한꺼번에</span><input id="rv-group-all" list="dl-groups" placeholder="예: 3교구 2구역" autocomplete="off"></label>
     <button type="button" class="btn small" data-act="rv-fill-group">빈 칸에 넣기</button>
@@ -738,6 +740,7 @@ body.star-glow .pcard.vip .ph::after,body.star-glow .q-photo.vip::after{content:
           <input id="sn-title" list="dl-titles" autocomplete="off" maxlength="20" placeholder="버튼에 없으면 여기에 직접 적어요 (예: 선교사)" aria-labelledby="sn-title-l">
         </div>
         <label class="field"><span>성함</span><input id="sn-name" enterkeyhint="done" autocomplete="off" maxlength="40" placeholder="예: 김영희"></label>
+        <label class="field"><span>전화번호 (안 적어도 돼요)</span><input id="sn-phone" type="tel" inputmode="tel" enterkeyhint="done" autocomplete="off" maxlength="20" placeholder="예: 010-1234-5678"></label>
         <label class="field"><span>메모</span><textarea id="sn-memo" rows="2" maxlength="500" placeholder="예: 새가족, 초등학생 자녀 둘"></textarea></label>
         <label class="star-switch switch"><span><b>★</b> 주요 인물로 표시</span><input type="checkbox" id="sn-star"></label>
         <details class="snap-more" id="snap-more">
@@ -869,6 +872,7 @@ body.star-glow .pcard.vip .ph::after,body.star-glow .q-photo.vip::after{content:
     </div>
     <div class="tchips" role="group" aria-label="직분 고르기" data-for="pd-titlein"></div>
     <label class="star-switch switch"><span><b>★</b> 주요 인물로 표시</span><input type="checkbox" id="pd-star"></label>
+    <div class="field pd-tel"><label for="pd-phone">전화번호</label><div class="tel-row"><input id="pd-phone" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="예: 010-1234-5678"><a class="btn small" id="pd-call" href="tel:" hidden>전화 걸기</a></div></div>
     <div class="pd-more">
       <label class="field"><span>소속</span><input id="pd-group" list="dl-groups" autocomplete="off"></label>
       <label class="field"><span>가족</span><input id="pd-family" list="dl-families" autocomplete="off"></label>
@@ -1035,9 +1039,19 @@ const demoPeople = () => state.people.filter(p => p.demo);
 const familyOf = p => p.family ? state.people.filter(o => o.id !== p.id && o.family === p.family) : [];
 const byGroupRankName = (a, b) => ((a.group === '') - (b.group === '')) || collator.compare(a.group, b.group) || (!!b.star - !!a.star) || rank(a.title) - rank(b.title) || collator.compare(a.name, b.name);
 
+// 전화번호: 숫자만 골라 010-1234-5678처럼 맞춰 적어요. 모양이 다르면 적으신 그대로 둬요.
+function normPhone(v) {
+  const raw = String(v || '').trim().slice(0, 20), d = raw.replace(/\D/g, '');
+  if (/^01\d{9}$/.test(d)) return d.replace(/^(\d{3})(\d{4})(\d{4})$/, '$1-$2-$3');
+  if (/^02\d{7,8}$/.test(d)) return d.replace(/^(02)(\d{3,4})(\d{4})$/, '$1-$2-$3');
+  if (/^0\d{9,10}$/.test(d)) return d.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+  if (/^1\d{7}$/.test(d)) return d.replace(/^(\d{4})(\d{4})$/, '$1-$2');
+  return raw;
+}
+const telHref = v => 'tel:' + String(v || '').replace(/[^\d+]/g, '');
 function newPerson(f) {
   const now = Date.now();
-  return { id: uid(), name: (f.name || '').trim(), title: (f.title || '').trim(), group: (f.group || '').trim(), family: (f.family || '').trim(), memo: (f.memo || '').trim(), photo: f.photo || null, star: !!f.star, demo: !!f.demo, created: f.created || now, updated: now, box: 0, due: 0, seen: 0, right: 0, wrong: 0, last: 0 };
+  return { id: uid(), name: (f.name || '').trim(), title: (f.title || '').trim(), group: (f.group || '').trim(), family: (f.family || '').trim(), phone: normPhone(f.phone), memo: (f.memo || '').trim(), photo: f.photo || null, star: !!f.star, demo: !!f.demo, created: f.created || now, updated: now, box: 0, due: 0, seen: 0, right: 0, wrong: 0, last: 0 };
 }
 async function saveSettings() { try { await DB.setMeta('settings', settings); } catch (e) {} }
 async function safePut(list) {
@@ -1428,6 +1442,7 @@ function factsHTML(p) {
   let h = '';
   if (fam.length) h += '<div class="fact"><span class="fact-k">가족</span><span class="fam">' + fam.map(f => '<button type="button" data-person="' + esc(f.id) + '">' + imgTag(f) + esc(label(f)) + '</button>').join('') + '</span></div>';
   if (p.memo) h += '<div class="fact"><span class="fact-k">메모</span><span>' + esc(p.memo) + '</span></div>';
+  if (p.phone) h += '<div class="fact"><span class="fact-k">전화</span><a class="tel-link" href="' + esc(telHref(p.phone)) + '">' + esc(p.phone) + '</a></div>';
   return h ? '<div class="facts">' + h + '</div>' : '';
 }
 function renderQuiz() {
@@ -1578,7 +1593,7 @@ function renderList() {
   tc.hidden = titles.length < 2;
   tc.innerHTML = titles.length < 2 ? '' : ['<button type="button" class="chip" data-tchip="*" aria-pressed="' + (ts === null) + '">직분 전체</button>']
     .concat(titles.map(t => '<button type="button" class="chip" data-tchip="' + esc(t) + '" aria-pressed="' + (ts === t) + '">' + esc(t) + ' ' + tcount.get(t) + '</button>')).join('');
-  const list = base.filter(p => (ts === null || p.title === ts) && (!q || [p.name, p.title, p.group, p.family, p.memo].join(' ').toLowerCase().includes(q))).sort(byGroupRankName);
+  const list = base.filter(p => (ts === null || p.title === ts) && (!q || [p.name, p.title, p.group, p.family, p.memo, p.phone, (p.phone || '').replace(/\D/g, '')].join(' ').toLowerCase().includes(q))).sort(byGroupRankName);
   $('#list-count').textContent = list.length + '명';
   $('#dense-list').checked = !!settings.denseList;
   $('#view-list').classList.toggle('dense', !!settings.denseList);
@@ -1707,7 +1722,7 @@ function renderWho() {
   tt.hidden = titles.length < 2;
   tt.innerHTML = titles.length < 2 ? '' : ['<button type="button" class="chip" data-wtitle="*" aria-pressed="' + (who.title === null) + '">직분 전체</button>']
     .concat(titles.map(t => '<button type="button" class="chip" data-wtitle="' + esc(t) + '" aria-pressed="' + (who.title === t) + '">' + esc(t) + ' ' + tcount.get(t) + '</button>')).join('');
-  const list = base.filter(p => (who.title === null || p.title === who.title) && (!q || [p.name, p.title, p.group, p.family, p.memo].join(' ').toLowerCase().includes(q)))
+  const list = base.filter(p => (who.title === null || p.title === who.title) && (!q || [p.name, p.title, p.group, p.family, p.memo, p.phone, (p.phone || '').replace(/\D/g, '')].join(' ').toLowerCase().includes(q)))
     .sort((a, b) => (!!b.star - !!a.star) || byGroupRankName(a, b));
   const filtered = who.top !== null || who.title !== null || !!q;
   $('#who-count').textContent = filtered ? '전체 ' + all.length + '분 중 ' + list.length + '분' : '전체 ' + all.length + '분';
@@ -1741,6 +1756,8 @@ function openPerson(id) {
   $('#pd-group').value = p.group;
   $('#pd-family').value = p.family;
   $('#pd-memo').value = p.memo;
+  $('#pd-phone').value = p.phone || '';
+  syncCall();
   $('#pd-star').checked = !!p.star;
   syncChips();
   $('#pd-title').textContent = p.demo ? '교인 정보 (예시)' : '교인 정보';
@@ -1750,13 +1767,14 @@ function openPerson(id) {
   const d = $('#pd');
   if (!d.open) d.showModal();
 }
+function syncCall() { const v = normPhone($('#pd-phone').value), a = $('#pd-call'); a.hidden = !/\d{3,}/.test(v); a.href = telHref(v); }
 async function savePersonForm(e) {
   e.preventDefault();
   const ed = state.editing, p = ed && state.map.get(ed.id);
   if (!p) return;
   const name = $('#pd-name').value.trim();
   if (!name) { $('#pd-name').focus(); toast('성함을 적어 주세요'); return; }
-  Object.assign(p, { name, title: $('#pd-titlein').value.trim(), group: $('#pd-group').value.trim(), family: $('#pd-family').value.trim(), memo: $('#pd-memo').value.trim(), star: $('#pd-star').checked, updated: Date.now() });
+  Object.assign(p, { name, title: $('#pd-titlein').value.trim(), group: $('#pd-group').value.trim(), family: $('#pd-family').value.trim(), phone: normPhone($('#pd-phone').value), memo: $('#pd-memo').value.trim(), star: $('#pd-star').checked, updated: Date.now() });
   if (ed.photo) p.photo = ed.photo; else if (ed.noPhoto) p.photo = null;
   if (!(await safePut([p]))) return;
   $('#pd').close();
@@ -1792,21 +1810,21 @@ async function onBulkFiles(fileList) {
       const blob = await downscale(img, 0, 0, img.naturalWidth, img.naturalHeight, 640);
       URL.revokeObjectURL(url);
       const g = parseFilename(f.name);
-      state.staging.push({ file: f.name, blob, url: URL.createObjectURL(blob), name: g.name, title: g.title, group: g.group, family: '' });
+      state.staging.push({ file: f.name, blob, url: URL.createObjectURL(blob), name: g.name, title: g.title, group: g.group, family: '', phone: '' });
     } catch (e) { failed.push(f.name); }
   }
   busy(false);
   if (failed.length) toast(failed.length + '장은 열 수 없어서 뺐어요. HEIC 사진이면 JPG로 바꿔 주세요.');
   if (state.staging.length) go('review');
 }
-const RV_FIELDS = ['name', 'title', 'group', 'family'];
-const RV_LABEL = { name: '성함', title: '직분', group: '소속', family: '가족 (선택)' };
+const RV_FIELDS = ['name', 'title', 'group', 'family', 'phone'];
+const RV_LABEL = { name: '성함', title: '직분', group: '소속', family: '가족 (선택)', phone: '전화번호 (선택)' };
 function renderReview() {
   const list = state.staging;
   $('#rv-count').textContent = list.length;
   $('#rv-list').innerHTML = list.map((r, i) => '<div class="rv-row' + (r.name.trim() ? '' : ' need') + '" data-i="' + i + '">'
     + '<img src="' + esc(r.url) + '" alt="">'
-    + '<div class="rv-fields">' + RV_FIELDS.map(f => '<input id="rv-' + i + '-' + f + '" data-f="' + f + '" value="' + esc(r[f]) + '" placeholder="' + RV_LABEL[f] + '" aria-label="' + RV_LABEL[f] + '" autocomplete="off"' + (f === 'title' ? ' list="dl-titles"' : f === 'group' ? ' list="dl-groups"' : f === 'family' ? ' list="dl-families"' : '') + '>').join('') + '</div>'
+    + '<div class="rv-fields">' + RV_FIELDS.map(f => '<input id="rv-' + i + '-' + f + '" data-f="' + f + '" value="' + esc(r[f]) + '" placeholder="' + RV_LABEL[f] + '" aria-label="' + RV_LABEL[f] + '" autocomplete="off"' + (f === 'phone' ? ' type="tel" inputmode="tel" maxlength="20"' : '') + (f === 'title' ? ' list="dl-titles"' : f === 'group' ? ' list="dl-groups"' : f === 'family' ? ' list="dl-families"' : '') + '>').join('') + '</div>'
     + '<button type="button" class="icon-btn" data-act="rv-remove" aria-label="이 사진 빼기"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>'
     + '<div class="rv-file">' + esc(r.file) + '</div></div>').join('');
   updateRvSave();
@@ -1844,7 +1862,7 @@ async function saveReview() {
   if (!rows.length) { toast('성함을 하나 이상 적어 주세요'); return; }
   const skipped = state.staging.length - rows.length;
   const now = Date.now();
-  const people = rows.map((r, i) => newPerson({ name: r.name, title: r.title, group: r.group, family: r.family, photo: r.blob, created: now + i }));
+  const people = rows.map((r, i) => newPerson({ name: r.name, title: r.title, group: r.group, family: r.family, phone: r.phone, photo: r.blob, created: now + i }));
   busy('저장하는 중…');
   const ok = await safePut(people);
   busy(false);
@@ -1934,7 +1952,7 @@ function faceFrame(f, lim) {
   const y = clamp(f.y + f.h * 0.45 - fh * 0.42, lim.y, lim.y + lim.h - fh);
   return { x, y, w: fw, h: fh };
 }
-const stageRow = (blob, hint, f = {}) => state.staging.push({ file: hint, blob, url: URL.createObjectURL(blob), name: f.name || '', title: f.title || '', group: f.group || '', family: f.family || '' });
+const stageRow = (blob, hint, f = {}) => state.staging.push({ file: hint, blob, url: URL.createObjectURL(blob), name: f.name || '', title: f.title || '', group: f.group || '', family: f.family || '', phone: f.phone || '' });
 
 async function onFaceFiles(fileList) {
   const files = Array.from(fileList).filter(isImageFile).sort((a, b) => collator.compare(a.name, b.name));
@@ -2005,7 +2023,7 @@ async function pdfPage(lib, page, n) {
   cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
   const cx = cv.getContext('2d');
   cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
-  await page.render({ canvas: cv, canvasContext: cx, viewport: vp }).promise;
+  await page.render({ canvas: cv, canvasContext: cx, viewport: vp, intent: 'print' }).promise;   // 'print': 화면이 꺼져도 멈추지 않고 그려요
   const W = cv.width, H = cv.height;
   // 1) 페이지에 들어 있는 사진들의 자리
   const ops = await page.getOperatorList(), O = lib.OPS, boxes = [];
@@ -2065,6 +2083,9 @@ async function pdfPage(lib, page, n) {
     });
     const textLines = lines.map(L => L.parts.sort((a, b) => a.x - b.x).map(t => t.s).join(' '));
     const { people, group } = parseCaption(textLines);
+    const phones = (textLines.join(' ').match(/(?:\+82[-.\s]?)?0\d{1,2}[-.\s)]?\d{3,4}[-.\s]?\d{4}/g) || []).map(normPhone);
+    const mobiles = phones.filter(t => /^01/.test(t));
+    const phoneOf = k => phones.length === people.length ? phones[k] : people.length === 1 ? (mobiles[0] || phones[0] || '') : '';
     const shown = textLines.join(' ').replace(/(\+?\d[\d\s.-]{6,}\d)/g, '').replace(/\s{2,}/g, ' ').replace(/[\s·,:]+$/, '').trim();   // 전화번호는 빼고 보여 드려요
     const hint = 'p.' + n + (shown ? ' · ' + shown.slice(0, 80) : '');
     const family = people.length >= 2 ? (people[0].name + ' ' + (people[0].title || '')).trim() + '댁' : '';
@@ -2072,7 +2093,7 @@ async function pdfPage(lib, page, n) {
     if (!faces.length) {
       const fw = Math.min(r.w, r.h * 0.75), fh = fw * 4 / 3;
       const one = people.length === 1 ? people[0] : {};
-      stageRow(await downscale(cv, r.x + (r.w - fw) / 2, r.y, fw, fh, 640), hint, { name: one.name, title: one.title, group });
+      stageRow(await downscale(cv, r.x + (r.w - fw) / 2, r.y, fw, fh, 640), hint, { name: one.name, title: one.title, group, phone: one.name ? phoneOf(0) : '' });
       if (one.name) named++;
       continue;
     }
@@ -2080,7 +2101,8 @@ async function pdfPage(lib, page, n) {
     for (let k = 0; k < faces.length; k++) {
       const f = faceFrame(faces[k], r.lim);
       const who = match ? people[k] : {};
-      stageRow(await downscale(cv, f.x, f.y, f.w, f.h, 640), hint, { name: who.name, title: who.title, group, family });
+      const ph = match ? phoneOf(k) : '';
+      stageRow(await downscale(cv, f.x, f.y, f.w, f.h, 640), hint, { name: who.name, title: who.title, group, family, phone: ph });
       if (who.name) named++;
     }
   }
@@ -2372,7 +2394,7 @@ function syncChips() {
 }
 function syncMore() { const g = $('#sn-group').value.trim(); $('#snap-more-now').textContent = g ? '· 지금 소속: ' + g : ''; }
 function clearSnapForm() {
-  ['#sn-name', '#sn-title', '#sn-family', '#sn-memo'].forEach(s => { $(s).value = ''; });
+  ['#sn-name', '#sn-title', '#sn-family', '#sn-memo', '#sn-phone'].forEach(s => { $(s).value = ''; });
   $('#sn-star').checked = false;
   $('#snap-more').open = false;
   syncChips();
@@ -2389,7 +2411,7 @@ async function saveSnap(e) {
   let blob = null, p = null;
   try { blob = await downscale(src, r.x, r.y, r.w, r.h, 640); } catch (err) {}
   if (blob) {
-    p = newPerson({ name, title: $('#sn-title').value, group: $('#sn-group').value, family: $('#sn-family').value, memo: $('#sn-memo').value, star: $('#sn-star').checked, photo: blob });
+    p = newPerson({ name, title: $('#sn-title').value, group: $('#sn-group').value, family: $('#sn-family').value, phone: $('#sn-phone').value, memo: $('#sn-memo').value, star: $('#sn-star').checked, photo: blob });
     if (!(await safePut([p]))) p = null;
   } else toast('사진을 오리지 못했어요. 다시 한 번 눌러 주세요.');
   crop.saving = false;
@@ -2560,7 +2582,7 @@ function sanitizePerson(r) {
   if (typeof r.photo === 'string' && /^data:image\/(jpeg|png|webp|gif|svg\+xml);base64,/.test(r.photo)) photo = dataURLToBlob(r.photo);
   return {
     id: typeof r.id === 'string' && /^[\w-]{1,64}$/.test(r.id) ? r.id : uid(),
-    name, title: str(r.title, 20), group: str(r.group, 40), family: str(r.family, 40), memo: str(r.memo, 500), photo, star: r.star === true, demo: false,
+    name, title: str(r.title, 20), group: str(r.group, 40), family: str(r.family, 40), phone: normPhone(str(r.phone, 20)), memo: str(r.memo, 500), photo, star: r.star === true, demo: false,
     created: num(r.created) || Date.now(), updated: num(r.updated) || Date.now(),
     box: clamp(Math.floor(num(r.box)), 0, 5), due: num(r.due), seen: Math.max(0, Math.floor(num(r.seen))), right: Math.max(0, Math.floor(num(r.right))), wrong: Math.max(0, Math.floor(num(r.wrong))), last: num(r.last)
   };
@@ -2786,6 +2808,7 @@ function wire() {
   $('#in-backup').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) importBackup(f); });
   $('#pd-form').addEventListener('submit', savePersonForm);
   $('#pd').addEventListener('close', () => { if (state.editing && state.editing.url) URL.revokeObjectURL(state.editing.url); state.editing = null; });
+  $('#pd-phone').addEventListener('input', syncCall);
   $('#pd-photo-in').addEventListener('change', async e => {
     const f = e.target.files && e.target.files[0];
     e.target.value = '';
@@ -2827,6 +2850,11 @@ function wire() {
 /* ---------- 개발자 표시 · 버전 ----------
    명판과 저작권 줄은 HTML이 아니라 이 코드가 그려 넣어요. 표시가 지워지거나, 글이 바뀌거나, 가려지면 앱을 멈춰요. */
 const CHANGES = [
+  ['v10', '2026.12.5', [
+    '교인마다 전화번호를 적을 수 있어요. 사진 찍고 저장할 때, 교인 정보, 사진 여러 장 확인 화면 어디서나 적어요.',
+    '전화번호가 있으면 교인 정보에서 ‘전화 걸기’로 바로 전화할 수 있어요. 요람·누구시더라에서 번호로도 찾아요.',
+    '요람 PDF에 전화번호가 적혀 있으면 함께 채워 드려요.'
+  ]],
   ['v9', '2026.12.5', [
     '첫 화면 사진 카드 왼쪽 위에 ‘사진 찍기’ 단추를 넣었어요. 누르면 바로 카메라가 열려요.',
     '교인 정보에서 사진만 지울 수 있어요. 사진 오른쪽 위 ‘사진 지우기’를 누르고 저장하면 돼요.'
