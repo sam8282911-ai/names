@@ -175,6 +175,9 @@ body[data-view="crop"] .tabbar{display:none}
 .q-prompt b{font-family:var(--f-display);font-weight:400;font-size:23px;color:var(--heart-ink)}
 .q-photo{position:relative;width:min(100%,calc(var(--qh) * .75));max-width:100%;aspect-ratio:3/4;margin:0 auto;border-radius:22px;overflow:hidden;background:var(--card-2);box-shadow:var(--shadow)}
 .q-photo>img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.q-cam{position:absolute;top:10px;left:10px;z-index:3;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px 0 10px;border-radius:99px;background:var(--heart);color:var(--on-heart);font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.q-cam svg{width:18px;height:18px;flex:none}
+.q-cam::after{content:"";position:absolute;inset:-6px}
 .q-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .opt{display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);text-align:left;font-weight:800;font-size:17px;line-height:1.25;min-width:0}
 .opt .t{min-width:0}
@@ -368,6 +371,7 @@ dialog::backdrop{background:var(--scrim)}
 .pd-more{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pd-photo{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--card-2);align-self:start}
 .pd-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.pd-photo .pd-nophoto{position:absolute;top:6px;right:6px;background:var(--card);color:var(--miss);border-radius:8px;font-size:12px;font-weight:800;padding:4px 7px}
 .pd-photo label{position:absolute;left:6px;right:6px;bottom:6px;background:var(--card);border-radius:8px;font-size:12px;font-weight:800;text-align:center;padding:5px 4px;cursor:pointer}
 .pd-stats{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dlg-actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;align-items:center}
@@ -856,7 +860,7 @@ body.star-glow .pcard.vip .ph::after,body.star-glow .q-photo.vip::after{content:
   <form class="dlg" id="pd-form" autocomplete="off">
     <div class="dlg-head"><h2 class="h2" id="pd-title">교인 정보</h2><button type="button" class="icon-btn" data-act="pd-close" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="pd-grid">
-      <div class="pd-photo"><img id="pd-img" alt=""><label for="pd-photo-in">사진 바꾸기</label><input type="file" id="pd-photo-in" accept="image/*" class="sr-only"></div>
+      <div class="pd-photo"><img id="pd-img" alt=""><label for="pd-photo-in">사진 바꾸기</label><input type="file" id="pd-photo-in" accept="image/*" class="sr-only"><button type="button" class="pd-nophoto" data-act="pd-nophoto" id="pd-nophoto">사진 지우기</button></div>
       <div class="fields">
         <label class="field"><span>직분 (직접 고쳐 적어도 돼요)</span><input id="pd-titlein" list="dl-titles" autocomplete="off" maxlength="20"></label>
         <label class="field"><span>성함</span><input id="pd-name" autocomplete="off"></label>
@@ -1416,7 +1420,8 @@ function updateQBar() {
   $('#q-label').textContent = quiz.active ? quiz.label : '오늘의 복습';
   $('#q-quit').hidden = !(quiz.active && !quiz.finished && quiz.kind !== 'today');
 }
-const qPhoto = (p, id) => '<div class="q-photo' + (p.star ? ' vip' : '') + '"' + (id ? ' id="' + id + '"' : '') + '>';
+const Q_CAM = '<label class="q-cam" for="in-camera-home"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.5-2h4.6l1.5 2h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg>사진 찍기</label>';   // 사진 카드 위에서 바로 찍어요
+const qPhoto = (p, id) => '<div class="q-photo' + (p.star ? ' vip' : '') + '"' + (id ? ' id="' + id + '"' : '') + '>' + Q_CAM;
 const tagHTML = p =>'<div class="tag"><div class="tag-band">' + ICON.heart + esc(settings.church || '우리 교회') + '</div><div class="tag-name">' + esc(p.name) + (p.title ? '<span class="tag-title">' + esc(p.title) + '</span>' : '') + '</div><div class="tag-group">' + esc(p.group) + '</div></div>';
 function factsHTML(p) {
   const fam = familyOf(p);
@@ -1728,8 +1733,9 @@ function openPerson(id) {
   if (!p) return;
   clearTimeout(quiz.timer);
   if (state.editing && state.editing.url) URL.revokeObjectURL(state.editing.url);
-  state.editing = { id, photo: null, url: '' };
+  state.editing = { id, photo: null, url: '', noPhoto: false };
   $('#pd-img').src = photoURL(p);
+  $('#pd-nophoto').hidden = !p.photo;
   $('#pd-name').value = p.name;
   $('#pd-titlein').value = p.title;
   $('#pd-group').value = p.group;
@@ -1751,7 +1757,7 @@ async function savePersonForm(e) {
   const name = $('#pd-name').value.trim();
   if (!name) { $('#pd-name').focus(); toast('성함을 적어 주세요'); return; }
   Object.assign(p, { name, title: $('#pd-titlein').value.trim(), group: $('#pd-group').value.trim(), family: $('#pd-family').value.trim(), memo: $('#pd-memo').value.trim(), star: $('#pd-star').checked, updated: Date.now() });
-  if (ed.photo) p.photo = ed.photo;
+  if (ed.photo) p.photo = ed.photo; else if (ed.noPhoto) p.photo = null;
   if (!(await safePut([p]))) return;
   $('#pd').close();
   refreshDatalists();
@@ -2682,6 +2688,7 @@ const ACTIONS = {
   'who-reset': () => { resetWho(); renderWho(); },
   'pd-close': () => $('#pd').close(),
   'pd-delete': deleteEditing,
+  'pd-nophoto': () => { const ed = state.editing; if (!ed) return; if (ed.url) URL.revokeObjectURL(ed.url); Object.assign(ed, { photo: null, url: '', noPhoto: true }); $('#pd-img').src = PLACEHOLDER; $('#pd-nophoto').hidden = true; toast('저장하면 사진이 지워져요'); },
   'export': exportBackup,
   'reset-progress': resetProgress,
   'update-now': updateNow,
@@ -2785,7 +2792,7 @@ function wire() {
     if (!f || !state.editing) return;
     const blob = await fileToBlob(f);
     if (!blob || !state.editing) return;
-    state.editing.photo = blob;
+    state.editing.photo = blob; state.editing.noPhoto = false; $('#pd-nophoto').hidden = false;
     if (state.editing.url) URL.revokeObjectURL(state.editing.url);
     state.editing.url = URL.createObjectURL(blob);
     $('#pd-img').src = state.editing.url;
@@ -2820,6 +2827,10 @@ function wire() {
 /* ---------- 개발자 표시 · 버전 ----------
    명판과 저작권 줄은 HTML이 아니라 이 코드가 그려 넣어요. 표시가 지워지거나, 글이 바뀌거나, 가려지면 앱을 멈춰요. */
 const CHANGES = [
+  ['v9', '2026.12.5', [
+    '첫 화면 사진 카드 왼쪽 위에 ‘사진 찍기’ 단추를 넣었어요. 누르면 바로 카메라가 열려요.',
+    '교인 정보에서 사진만 지울 수 있어요. 사진 오른쪽 위 ‘사진 지우기’를 누르고 저장하면 돼요.'
+  ]],
   ['v8', '2026.12.5', [
     '교회 요람 PDF 파일을 올리면 사진마다 얼굴을 오리고, 옆에 적힌 성함·직분·소속을 찾아 채워 드려요. 저장하기 전에 확인하고 고칠 수 있어요.',
     '단체 사진이나 사진 여러 장을 고르면 얼굴만 저절로 오려 드려요. 누구신지는 직접 적으시면 돼요. (얼굴 자리만 찾고, 누구인지 알아보지는 않아요.)',
