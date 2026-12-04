@@ -1,8 +1,8 @@
 // 성도님들 이름 외우기: 앱 파일을 기기에 저장해 두고, 인터넷이 없어도 열리게 해요.
 // 사진과 성함은 이 파일과 상관없이 쓰시는 기기 안에만 저장돼요.
-// 앱을 고쳐서 다시 올릴 때는 index.html과 함께 이 파일의 VERSION을 하나 올려서(v7 → v8) 올리면
+// 앱을 고쳐서 다시 올릴 때는 index.html과 함께 이 파일의 VERSION을 하나 올려서(v8 → v9) 올리면
 // 모든 기기에 '새 버전이 나왔어요 · 지금 업데이트' 알림이 떠요.
-const VERSION = 'v7';
+const VERSION = 'v8';
 const PREFIX = 'names-';
 const APP = PREFIX + 'app-' + VERSION, FONTS = PREFIX + 'fonts';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];

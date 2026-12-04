@@ -314,7 +314,7 @@ body[data-view="crop"] .tabbar{display:none}
 .rv-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;min-width:0}
 .rv-fields input{height:42px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper);padding:0 10px;font-size:16px;min-width:0;width:100%}
 .rv-fields input:focus{border-color:var(--heart);outline:none}
-.rv-file{grid-column:2 / -1;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-4px}
+.rv-file{grid-column:2 / -1;font-size:12px;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;margin-top:-4px}
 .rv-actions{position:sticky;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 10px);display:flex;gap:10px;justify-content:flex-end;margin-top:16px;padding:10px;background:var(--card);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line)}
 
 /* snap: a fixed 3:4 frame over the photo; the photo moves under it, like setting a profile picture */
@@ -379,7 +379,7 @@ dialog::backdrop{background:var(--scrim)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 body[data-view="crop"] .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
 .busy{position:fixed;inset:0;z-index:60;background:var(--scrim);display:grid;place-items:center;padding:16px}
-.busy-box{background:var(--card);border-radius:16px;padding:18px 22px;display:flex;gap:12px;align-items:center;font-weight:800;box-shadow:var(--shadow)}
+.busy-box{background:var(--card);border-radius:16px;padding:18px 22px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;align-items:center;font-weight:800;box-shadow:var(--shadow)}
 .spinner{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--heart);animation:spin .8s linear infinite;flex:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
@@ -662,13 +662,24 @@ body.star-glow .pcard.vip .ph::after,body.star-glow .q-photo.vip::after{content:
       <span><b>찍어 둔 사진 고르기</b><span class="d">앨범에 있는 사진을 여러 장 한꺼번에 골라도 돼요. 한 장씩 넘겨 가며 넣어요.</span></span>
       <input type="file" id="in-album" accept="image/*" multiple class="sr-only">
     </label>
+    <label class="way" for="in-pdf" id="way-pdf">
+      <span class="way-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="10" cy="12.5" r="1.8"/><path d="M8 17.2c.5-1.2 1.2-1.8 2-1.8s1.5.6 2 1.8M13.5 12h2.5M13.5 15h2.5"/></svg></span>
+      <span><b>교회 요람 PDF로 한꺼번에</b><span class="d">요람 PDF 파일을 올리면 사진마다 얼굴을 오리고, 옆에 적힌 성함·직분·소속을 찾아 채워 드려요. 저장하기 전에 한 번 확인해요.</span></span>
+      <input type="file" id="in-pdf" accept="application/pdf,.pdf" class="sr-only">
+    </label>
+    <label class="way" for="in-faces" id="way-faces">
+      <span class="way-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><circle cx="12" cy="10.5" r="2.6"/><path d="M7.8 16.6a4.6 4.6 0 0 1 8.4 0"/></svg></span>
+      <span><b>단체 사진에서 얼굴만 오리기</b><span class="d">단체 사진이나 사진 여러 장을 고르면 얼굴만 저절로 오려 드려요. 누구신지는 직접 적으시면 돼요.</span></span>
+      <input type="file" id="in-faces" accept="image/*" multiple class="sr-only">
+    </label>
   </div>
   <ol class="steps">
     <li><b>얼굴 누르기</b><span>사진 속 얼굴을 누르면 네모 안으로 와요. 크기는 ＋ − 로 맞춰요.</span></li>
     <li><b>직분·성함·메모 적고 저장</b><span>직분은 눌러서 고르고, 성함을 적은 뒤 저장해요. 메모는 적고 싶을 때만요.</span></li>
     <li><b>다음 얼굴</b><span>한 페이지에 여러 분이면 다음 얼굴을 눌러 이어서 넣어요.</span></li>
   </ol>
-  <p class="hint tip">교인을 직접 찍으실 때는 "얼굴 익히려고 한 장 찍어도 될까요?" 하고 먼저 여쭤보세요.</p>
+  <p class="hint tip">얼굴 오리기는 얼굴이 어디 있는지만 찾아요. 누구인지 알아보는 기능은 없고, 모든 처리는 이 기기 안에서만 해요.</p>
+  <p class="hint" style="margin-top:8px">교인을 직접 찍으실 때는 "얼굴 익히려고 한 장 찍어도 될까요?" 하고 먼저 여쭤보세요.</p>
   <details class="other">
     <summary>교회 사무실에서 받은 사진 파일이 있으면</summary>
     <label class="way" for="in-bulk">
@@ -888,7 +899,7 @@ body.star-glow .pcard.vip .ph::after,body.star-glow .q-photo.vip::after{content:
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="upd-bar" id="upd-bar" role="status" hidden><span>새 버전이 나왔어요. 누르면 바로 바뀌어요.</span><button type="button" class="btn small primary" data-act="sw-apply">지금 업데이트</button><button type="button" class="btn small ghost" data-act="sw-later">나중에</button></div>
-<div class="busy" id="busy" hidden><div class="busy-box"><span class="spinner" aria-hidden="true"></span><span id="busy-text">잠시만요…</span></div></div>
+<div class="busy" id="busy" hidden><div class="busy-box"><span class="spinner" aria-hidden="true"></span><span id="busy-text">잠시만요…</span><button type="button" class="btn small" id="busy-stop" data-act="busy-stop" hidden>그만하기</button></div></div>
 <datalist id="dl-titles"></datalist><datalist id="dl-groups"></datalist><datalist id="dl-families"></datalist>
 
 <script>
@@ -1039,10 +1050,11 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
 }
-function busy(text) {
+function busy(text, stoppable) {
   const b = $('#busy');
   if (text === false) { b.hidden = true; return; }
   $('#busy-text').textContent = text || '잠시만요…';
+  $('#busy-stop').hidden = !stoppable;
   b.hidden = false;
 }
 function ask(msg, okLabel = '확인', danger = false) {
@@ -1154,27 +1166,7 @@ function parseFilename(fname) {
 /* ---------- example congregation (fictional) ---------- */
 const DEMO = [
   ['이성실', '장로', '1교구 1구역', '이성실 장로댁', '당회 서기. 등산 이야기를 좋아하심', { g: 'm', age: 'o', hair: 'side', hc: 'gray', glasses: 1, skin: 2 }],
-  ['김은혜', '권사', '1교구 1구역', '이성실 장로댁', '무릎 수술 뒤 회복 중. 안부 여쭙기', { g: 'f', age: 'o', hair: 'perm', hc: 'gray', skin: 1 }],
-  ['이하람', '청년', '청년부', '이성실 장로댁', '이성실 장로님 아드님. 대학원생', { g: 'm', age: 'y', hair: 'short', hc: 'black', skin: 2 }],
-  ['박소망', '집사', '1교구 2구역', '', '지난주 손주 돌잔치 다녀오심', { g: 'f', age: 'm', hair: 'bob', hc: 'brown', skin: 0 }],
-  ['최온유', '안수집사', '1교구 2구역', '최온유 집사댁', '주일 주차 안내 봉사', { g: 'm', age: 'm', hair: 'short', hc: 'black', glasses: 1, skin: 3 }],
-  ['한기쁨', '집사', '1교구 2구역', '최온유 집사댁', '', { g: 'f', age: 'm', hair: 'long', hc: 'black', skin: 1 }],
-  ['최새롬', '학생', '중고등부', '최온유 집사댁', '고2. 찬양팀 드럼', { g: 'f', age: 'y', hair: 'pony', hc: 'black', skin: 0 }],
-  ['정화평', '권사', '2교구 1구역', '', '새벽기도에 빠지지 않으심', { g: 'f', age: 'o', hair: 'perm', hc: 'black', glasses: 1, skin: 3 }],
-  ['강믿음', '장로', '2교구 1구역', '강믿음 장로댁', '재정부장', { g: 'm', age: 'o', hair: 'bald', hc: 'gray', skin: 4 }],
-  ['윤사랑', '권사', '2교구 1구역', '강믿음 장로댁', '강단 꽃꽂이 봉사', { g: 'f', age: 'o', hair: 'bob', hc: 'gray', skin: 0 }],
-  ['조한결', '집사', '2교구 2구역', '', '작년 가을 등록. 직장 따라 이사 오심', { g: 'm', age: 'm', hair: 'side', hc: 'black', skin: 1 }],
-  ['임빛나', '성도', '2교구 2구역', '', '새가족. 초등학생 자녀 둘', { g: 'f', age: 'm', hair: 'long', hc: 'brown', skin: 2 }],
-  ['이루디아', '집사', '2교구 2구역', '', '여선교회 총무', { g: 'f', age: 'm', hair: 'pony', hc: 'brown', glasses: 1, skin: 1 }],
-  ['서예준', '청년', '청년부', '', '주일 2부 찬양 인도', { g: 'm', age: 'y', hair: 'curly', hc: 'brown', skin: 0 }],
-  ['오다은', '청년', '청년부', '', '유아부 교사', { g: 'f', age: 'y', hair: 'long', hc: 'black', glasses: 1, skin: 0 }],
-  ['장은총', '집사', '3교구 1구역', '', '성가대 테너', { g: 'm', age: 'm', hair: 'short', hc: 'gray', glasses: 1, skin: 2 }],
-  ['신소원', '권사', '3교구 1구역', '', '주방 봉사 팀장. 김장하는 날 꼭 인사드리기', { g: 'f', age: 'o', hair: 'perm', hc: 'brown', skin: 2 }],
-  ['권도윤', '안수집사', '3교구 1구역', '', '', { g: 'm', age: 'm', hair: 'bald', hc: 'black', skin: 1 }],
-  ['한소리', '집사', '3교구 2구역', '', '성가대 알토', { g: 'f', age: 'm', hair: 'bob', hc: 'black', glasses: 1, skin: 3 }],
-  ['김요셉', '성도', '3교구 2구역', '', '군 복무 마치고 돌아옴', { g: 'm', age: 'y', hair: 'buzz', hc: 'black', skin: 3 }],
-  ['박하늘', '권사', '3교구 2구역', '', '', { g: 'f', age: 'o', hair: 'shortf', hc: 'white', skin: 1 }],
-  ['정다윗', '원로장로', '원로', '', '1980년부터 출석. 교회 옛이야기를 좋아하심', { g: 'm', age: 'o', hair: 'side', hc: 'white', glasses: 1, skin: 2 }]
+  ['김은혜', '권사', '1교구 1구역', '이성실 장로댁', '무릎 수술 뒤 회복 중. 안부 여쭙기', { g: 'f', age: 'o', hair: 'perm', hc: 'gray', skin: 1 }]
 ];
 function shade(hex, amt) {
   const n = parseInt(hex.slice(1), 16);
@@ -1231,7 +1223,7 @@ function avatarSVG(o, i) {
 }
 async function seedDemo() {
   const now = Date.now();
-  const list = DEMO.map((d, i) => newPerson({ name: d[0], title: d[1], group: d[2], family: d[3], memo: d[4], photo: new Blob([avatarSVG(d[5], i)], { type: 'image/svg+xml' }), star: i === 0 || i === 8, demo: true, created: now + i }));
+  const list = DEMO.map((d, i) => newPerson({ name: d[0], title: d[1], group: d[2], family: d[3], memo: d[4], photo: new Blob([avatarSVG(d[5], i)], { type: 'image/svg+xml' }), star: i === 0, demo: true, created: now + i }));
   try { await DB.putMany(list); } catch (e) {}
   addPeople(list);
   refreshDatalists();
@@ -1859,6 +1851,261 @@ async function saveReview() {
   afterRealAdd();
 }
 
+/* ---------- faces: find (never recognize) faces in photos and PDFs; the user types who each one is ---------- */
+// 사진 속 얼굴이 '어디 있는지'만 찾아서 오려요. 누구인지 알아보는 기능은 없어요. 모든 처리는 이 기기 안에서만 해요.
+const LIB = new URL('./lib/', location.href).href;
+let faceLib = null, pdfLib = null, stopWork = false;
+async function loadFace() {
+  if (!faceLib) {
+    const fa = await import(LIB + 'face-api.esm.js');
+    let ok = false;
+    try { ok = await fa.tf.setBackend('webgl'); } catch (e) {}
+    if (!ok) await fa.tf.setBackend('cpu');
+    await fa.tf.ready();
+    await fa.nets.ssdMobilenetv1.loadFromUri(LIB + 'face-models');
+    faceLib = fa;
+  }
+  return faceLib;
+}
+async function prepFace() {
+  if (faceLib) return true;
+  busy('얼굴 찾는 도구 준비 중… 처음 한 번만 조금 걸려요');
+  try { await loadFace(); return true; }
+  catch (e) { console.warn(e); toast('얼굴 찾는 도구를 열지 못했어요. 인터넷에 연결된 상태에서 한 번 해 주세요.'); return false; }
+  finally { busy(false); }
+}
+function toCanvas(src, sx, sy, sw, sh, scale) {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(sw * scale)); c.height = Math.max(1, Math.round(sh * scale));
+  const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
+const overlap = (a, b) => { const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); return w > 0 && h > 0 ? w * h / Math.min(a.w * a.h, b.w * b.h) : 0; };
+function readingOrder(list) {
+  const rows = [];
+  list.slice().sort((p, q) => (p.y + p.h / 2) - (q.y + q.h / 2)).forEach(f => {
+    const r = rows[rows.length - 1], cy = f.y + f.h / 2;
+    if (r && cy - r.cy < Math.max(r.h, f.h) * 0.8) { r.items.push(f); r.cy += (cy - r.cy) / r.items.length; } else rows.push({ cy, h: f.h, items: [f] });
+  });
+  return rows.flatMap(r => r.items.sort((p, q) => p.x - q.x));
+}
+// 사진의 (sx,sy,sw,sh) 부분에서 얼굴 네모들을 찾아요. 큰 단체 사진은 조각조각 나눠서 한 번 더 봐요.
+async function findFaces(src, sx, sy, sw, sh) {
+  const fa = await loadFace();
+  const opt = new fa.SsdMobilenetv1Options({ minConfidence: 0.5, maxResults: 300 });
+  const s = Math.min(2, 2400 / Math.max(sw, sh));
+  const base = toCanvas(src, sx, sy, sw, sh, s), w = base.width, h = base.height;
+  const found = [];
+  const run = async (x, y, tw, th) => {
+    const c = (x || y || tw !== w || th !== h) ? toCanvas(base, x, y, tw, th, 1) : base;
+    const res = await fa.detectAllFaces(c, opt);
+    for (const d of res) {
+      const b = d.box;
+      const edge = (x > 0 && b.x < 3) || (y > 0 && b.y < 3) || (x + tw < w && b.x + b.width > tw - 3) || (y + th < h && b.y + b.height > th - 3);
+      found.push({ x: sx + (x + b.x) / s, y: sy + (y + b.y) / s, w: b.width / s, h: b.height / s, score: d.score, edge });
+    }
+  };
+  await run(0, 0, w, h);
+  if (Math.max(w, h) > 900) {
+    const T = 640, step = 470;
+    const at = L => { const out = []; for (let q = 0; ; q += step) { if (q + T >= L) { out.push(Math.max(0, L - T)); break; } out.push(q); } return out; };
+    for (const y of at(h)) for (const x of at(w)) { if (stopWork) break; await run(x, y, Math.min(T, w), Math.min(T, h)); }
+  }
+  found.sort((a, b) => (a.edge - b.edge) || (b.score - a.score));
+  const keep = [];
+  for (const f of found) if (!keep.some(k => overlap(k, f) > 0.35)) keep.push(f);
+  return readingOrder(keep);
+}
+// 얼굴을 가운데 두고 3:4로 넉넉하게 잘라요. lim 안을 벗어나지 않아요.
+function faceFrame(f, lim) {
+  let fw = f.w * 2.1, fh = fw * 4 / 3;
+  if (fw > lim.w) { fw = lim.w; fh = fw * 4 / 3; }
+  if (fh > lim.h) { fh = lim.h; fw = fh * 3 / 4; }
+  const x = clamp(f.x + f.w / 2 - fw / 2, lim.x, lim.x + lim.w - fw);
+  const y = clamp(f.y + f.h * 0.45 - fh * 0.42, lim.y, lim.y + lim.h - fh);
+  return { x, y, w: fw, h: fh };
+}
+const stageRow = (blob, hint, f = {}) => state.staging.push({ file: hint, blob, url: URL.createObjectURL(blob), name: f.name || '', title: f.title || '', group: f.group || '', family: f.family || '' });
+
+async function onFaceFiles(fileList) {
+  const files = Array.from(fileList).filter(isImageFile).sort((a, b) => collator.compare(a.name, b.name));
+  if (!files.length) { toast('사진 파일을 골라 주세요'); return; }
+  if (!(await prepFace())) return;
+  clearStaging(); stopWork = false;
+  let none = 0, failed = 0;
+  for (let i = 0; i < files.length && !stopWork; i++) {
+    busy('얼굴 찾는 중… ' + (i + 1) + ' / ' + files.length + '장', true);
+    try {
+      const { img, url } = await loadImage(files[i]);
+      const W = img.naturalWidth, H = img.naturalHeight;
+      const faces = await findFaces(img, 0, 0, W, H);
+      if (!faces.length) none++;
+      for (let k = 0; k < faces.length; k++) {
+        const r = faceFrame(faces[k], { x: 0, y: 0, w: W, h: H });
+        stageRow(await downscale(img, r.x, r.y, r.w, r.h, 640), files[i].name + (faces.length > 1 ? ' · ' + (k + 1) + '번째 얼굴' : ''));
+      }
+      URL.revokeObjectURL(url);
+    } catch (e) { console.warn(e); failed++; }
+  }
+  busy(false);
+  if (!state.staging.length) { toast(failed ? '사진을 열 수 없어요. JPG나 PNG 사진으로 골라 주세요.' : '얼굴을 찾지 못했어요. ‘찍어 둔 사진 고르기’로 직접 맞춰 주세요.'); return; }
+  toast('얼굴 ' + state.staging.length + '개를 오렸어요' + (none ? ' · ' + none + '장은 얼굴을 못 찾았어요' : '') + (failed ? ' · ' + failed + '장은 열 수 없었어요' : ''));
+  go('review');
+}
+
+/* ---------- church directory (요람) PDF → photos + names ---------- */
+async function loadPdf() {
+  if (!pdfLib) {
+    const m = await import(LIB + 'pdf/pdf.min.mjs');
+    m.GlobalWorkerOptions.workerSrc = LIB + 'pdf/pdf.worker.min.mjs';
+    pdfLib = m;
+  }
+  return pdfLib;
+}
+const mmul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+const CUT_FROM = /(주소|전화|연락처|휴대폰?|핸드폰|자택|직장|E-?mail|이메일|메일|생일|생년월일|결혼|기념일|등록|세례|입교|학습|우편|HP|H\.P|Tel|TEL)[\s:：.].*$|(주소|전화|연락처|휴대폰?|핸드폰|자택|직장|이메일|생일|생년월일|결혼기념일|등록일)$/i;
+const ADDRESS = /\d+\s*(동|호|층|번지|길|로)(\s|$)|[가-힣]+(시|도)\s+[가-힣]+(구|군)(\s|$)|아파트|빌라|오피스텔/;
+const LABEL_WORDS = new Set(['자녀', '가족', '남편', '아내', '부인', '아들', '딸', '손자', '손녀', '부모', '부', '모', '성명', '이름', '직분', '소속', '구역장', '교구장', '권찰']);
+const GROUP_TOKEN = /^(\d+\s*)?(교구|구역|지구|목장|셀|다락방|속회)$|^\d+(교구|구역|지구|목장|셀|속)$|(교구|구역|선교회|전도회|청년부|학생부|대학부|장년부|성가대|찬양대)$/;
+// '홍길동 장로  김영희 권사 / 3교구 2구역' 같은 글에서 성함·직분·소속을 골라내요.
+function parseCaption(lines) {
+  const people = []; let group = '';
+  for (const line of lines) {
+    const toks = line.replace(/[()[\]{}·•,/|:：]/g, ' ').split(/\s+/).filter(Boolean);
+    const groupToks = toks.filter(t => GROUP_TOKEN.test(t));
+    if (groupToks.length) { if (!group) group = groupToks.join(' '); }
+    if (ADDRESS.test(line)) continue;
+    const keep = line.replace(CUT_FROM, '').replace(/[()[\]{}·•,/|:：]/g, ' ').split(/\s+/).filter(Boolean);
+    for (const raw of keep) {
+      if (/\d|@/.test(raw)) continue;
+      const t = raw.replace(/님$/, '');
+      if (GROUP_TOKEN.test(t) || LABEL_WORDS.has(t)) continue;
+      if (TITLES.includes(t)) { const last = people[people.length - 1]; if (last && !last.title) last.title = t; continue; }
+      const glued = TITLES_LONG_FIRST.find(ti => t.length >= ti.length + 2 && t.endsWith(ti));
+      if (glued && /^[가-힣]+$/.test(t)) { people.push({ name: t.slice(0, -glued.length), title: glued }); continue; }
+      if (/^[가-힣]{2,4}$/.test(t)) people.push({ name: t, title: '' });
+    }
+  }
+  return { people, group };
+}
+async function pdfPage(lib, page, n) {
+  const vp1 = page.getViewport({ scale: 1 });
+  const scale = Math.min(3, 2200 / Math.max(vp1.width, vp1.height));
+  const vp = page.getViewport({ scale });
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+  const cx = cv.getContext('2d');
+  cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
+  await page.render({ canvas: cv, canvasContext: cx, viewport: vp }).promise;
+  const W = cv.width, H = cv.height;
+  // 1) 페이지에 들어 있는 사진들의 자리
+  const ops = await page.getOperatorList(), O = lib.OPS, boxes = [];
+  let m = vp.transform.slice(); const stack = [];
+  for (let i = 0; i < ops.fnArray.length; i++) {
+    const fn = ops.fnArray[i], a = ops.argsArray[i];
+    if (fn === O.save) stack.push(m);
+    else if (fn === O.restore) m = stack.pop() || m;
+    else if (fn === O.transform) m = mmul(m, a);
+    else if (fn === O.paintFormXObjectBegin) { stack.push(m); if (a && a[0] && a[0].length === 6) m = mmul(m, a[0]); }
+    else if (fn === O.paintFormXObjectEnd) m = stack.pop() || m;
+    else if (fn === O.paintImageXObject || fn === O.paintInlineImageXObject || fn === O.paintJpegXObject) {
+      const xs = [m[4], m[0] + m[4], m[2] + m[4], m[0] + m[2] + m[4]], ys = [m[5], m[1] + m[5], m[3] + m[5], m[1] + m[3] + m[5]];
+      const x = clamp(Math.min(...xs), 0, W), y = clamp(Math.min(...ys), 0, H);
+      const b = { x, y, w: clamp(Math.max(...xs), 0, W) - x, h: clamp(Math.max(...ys), 0, H) - y };
+      if (b.w >= Math.max(40, W * 0.04) && b.h >= Math.max(40, H * 0.03) && b.w / b.h < 3 && b.h / b.w < 3 && !boxes.some(o => overlap(o, b) > 0.85)) boxes.push(b);
+    }
+  }
+  const scan = !boxes.length || boxes.some(b => b.w * b.h > W * H * 0.45);
+  // 2) 사진마다 얼굴 찾기 (스캔한 PDF면 페이지 전체에서)
+  let regions = [];
+  if (scan) {
+    if (faceLib) for (const f of await findFaces(cv, 0, 0, W, H)) regions.push({ x: f.x - f.w * 0.55, y: f.y - f.h * 0.5, w: f.w * 2.1, h: f.h * 2.4, faces: [f], lim: { x: 0, y: 0, w: W, h: H }, text: [] });
+  } else {
+    for (const b of readingOrder(boxes)) regions.push({ ...b, faces: faceLib ? await findFaces(cv, b.x, b.y, b.w, b.h) : [], lim: b, text: [] });
+  }
+  if (!regions.length) return 0;
+  // 3) 사진 아래나 오른쪽에 있는 글을 그 사진의 설명으로 붙여요
+  const tc = await page.getTextContent(), runs = [];
+  tc.items.map(it => {
+    const t = mmul(vp.transform, it.transform), fh = Math.hypot(t[2], t[3]) || 10;
+    return { s: (it.str || '').trim(), x: t[4], y: t[5] - fh, w: Math.max(fh * 0.5, (it.width || 0) * scale), h: fh };
+  }).filter(b => b.s).sort((a, b) => a.y - b.y || a.x - b.x).forEach(b => {
+    // 같은 줄에 붙어 있는 글은 한 덩어리로 (예: '이한결 장로  최은혜 권사')
+    const r = runs.find(q => Math.abs(q.y - b.y) < b.h * 0.5 && b.x >= q.x && b.x - (q.x + q.w) < b.h * 2.5);
+    if (r) { r.s += ' ' + b.s; r.w = Math.max(r.w, b.x + b.w - r.x); r.h = Math.max(r.h, b.h); } else runs.push(b);
+  });
+  for (const box of runs) {
+    const cxm = box.x + box.w / 2, cym = box.y + box.h / 2;
+    let best = null, bd = Infinity;
+    for (const r of regions) {
+      const R = r.x + r.w, B = r.y + r.h;
+      let d = Infinity;
+      if (cxm > r.x - r.w * 0.25 && cxm < R + r.w * 0.25 && box.y >= B - box.h * 0.6 && box.y < B + r.h * 0.9) d = box.y - B;
+      else if (box.x >= R - box.h * 0.6 && box.x < R + r.w * 2.2 && cym > r.y && cym < B) d = (box.x - R) * 1.3;
+      if (d < bd) { bd = d; best = r; }
+    }
+    if (best) best.text.push(box);
+  }
+  // 4) 얼굴마다 한 줄씩 확인 화면에 올려요
+  let named = 0;
+  for (const r of regions) {
+    const lines = [];
+    r.text.sort((a, b) => a.y - b.y || a.x - b.x).forEach(t => {
+      const L = lines[lines.length - 1];
+      if (L && Math.abs(t.y - L.y) < t.h * 0.5) L.parts.push(t); else lines.push({ y: t.y, parts: [t] });
+    });
+    const textLines = lines.map(L => L.parts.sort((a, b) => a.x - b.x).map(t => t.s).join(' '));
+    const { people, group } = parseCaption(textLines);
+    const shown = textLines.join(' ').replace(/(\+?\d[\d\s.-]{6,}\d)/g, '').replace(/\s{2,}/g, ' ').replace(/[\s·,:]+$/, '').trim();   // 전화번호는 빼고 보여 드려요
+    const hint = 'p.' + n + (shown ? ' · ' + shown.slice(0, 80) : '');
+    const family = people.length >= 2 ? (people[0].name + ' ' + (people[0].title || '')).trim() + '댁' : '';
+    const faces = r.faces;
+    if (!faces.length) {
+      const fw = Math.min(r.w, r.h * 0.75), fh = fw * 4 / 3;
+      const one = people.length === 1 ? people[0] : {};
+      stageRow(await downscale(cv, r.x + (r.w - fw) / 2, r.y, fw, fh, 640), hint, { name: one.name, title: one.title, group });
+      if (one.name) named++;
+      continue;
+    }
+    const match = faces.length === people.length;
+    for (let k = 0; k < faces.length; k++) {
+      const f = faceFrame(faces[k], r.lim);
+      const who = match ? people[k] : {};
+      stageRow(await downscale(cv, f.x, f.y, f.w, f.h, 640), hint, { name: who.name, title: who.title, group, family });
+      if (who.name) named++;
+    }
+  }
+  return named;
+}
+async function onPdfFile(file) {
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { toast('PDF 파일을 골라 주세요'); return; }
+  busy('요람 PDF 여는 중… 처음 한 번만 조금 걸려요');
+  let lib, pdf;
+  try {
+    lib = await loadPdf();
+    try { await loadFace(); } catch (e) { console.warn(e); }
+    pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), cMapUrl: LIB + 'pdf/cmaps/', cMapPacked: true, standardFontDataUrl: LIB + 'pdf/standard_fonts/', wasmUrl: LIB + 'pdf/wasm/', isEvalSupported: false }).promise;
+  } catch (e) {
+    console.warn(e); busy(false);
+    toast(e && e.name === 'PasswordException' ? '암호가 걸린 PDF는 열 수 없어요' : 'PDF를 열지 못했어요. 인터넷에 연결된 상태에서 다시 해 보세요.');
+    return;
+  }
+  clearStaging(); stopWork = false;
+  let named = 0;
+  for (let n = 1; n <= pdf.numPages && !stopWork; n++) {
+    busy('요람 읽는 중… ' + n + ' / ' + pdf.numPages + '쪽', true);
+    try { const page = await pdf.getPage(n); named += await pdfPage(lib, page, n); page.cleanup(); } catch (e) { console.warn(e); }
+  }
+  try { await pdf.destroy(); } catch (e) {}
+  busy(false);
+  if (!state.staging.length) { toast('이 PDF에서 사진을 찾지 못했어요'); return; }
+  toast(state.staging.length + '분의 사진을 찾았어요 · ' + (named ? '성함까지 채운 분 ' + named + '분' : '성함은 직접 적어 주세요'));
+  go('review');
+}
+
 /* ---------- take or pick a photo, frame one face at a time, save ---------- */
 // The 3:4 frame stays put; the photo pans and zooms under it, like setting a profile picture.
 const crop = { files: [], i: 0, loaded: -1, src: null, url: '', fresh: false, nw: 0, nh: 0, s: 1, tx: 0, ty: 0, minS: 1, maxS: 4, f: { x: 0, y: 0, w: 0, h: 0 }, marks: [], saved: 0, here: 0, lastGroup: '', ptrs: new Map(), g: null, tap: null, anim: 0, raf: 0, saving: false };
@@ -2425,6 +2672,7 @@ const ACTIONS = {
   },
   'rv-cancel': async () => { if (await ask('사진 확인을 그만둘까요? 아직 저장하지 않은 사진은 사라져요.', '그만두기')) { clearStaging(); go('add'); } },
   'rv-save': saveReview,
+  'busy-stop': () => { stopWork = true; $('#busy-text').textContent = '멈추는 중… 찾은 데까지 보여 드릴게요'; $('#busy-stop').hidden = true; },
   'crop-done': () => finishCrop(false),
   'crop-next': nextPhoto,
   'snap-in': () => zoomStep(1),
@@ -2525,6 +2773,8 @@ function wire() {
     saveSettings(); applyStarStyle();
     toast(settings.starStyle === 'none' ? '주요 인물 표시를 껐어요' : '주요 인물 표시 방법을 바꿨어요');
   });
+  $('#in-faces').addEventListener('change', e => { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) onFaceFiles(f); });
+  $('#in-pdf').addEventListener('change', e => { const f = (e.target.files || [])[0]; e.target.value = ''; if (f) onPdfFile(f); });
   $('#in-bulk').addEventListener('change', e => { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) onBulkFiles(f); });
   $('#in-backup').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) importBackup(f); });
   $('#pd-form').addEventListener('submit', savePersonForm);
@@ -2570,6 +2820,11 @@ function wire() {
 /* ---------- 개발자 표시 · 버전 ----------
    명판과 저작권 줄은 HTML이 아니라 이 코드가 그려 넣어요. 표시가 지워지거나, 글이 바뀌거나, 가려지면 앱을 멈춰요. */
 const CHANGES = [
+  ['v8', '2026.12.5', [
+    '교회 요람 PDF 파일을 올리면 사진마다 얼굴을 오리고, 옆에 적힌 성함·직분·소속을 찾아 채워 드려요. 저장하기 전에 확인하고 고칠 수 있어요.',
+    '단체 사진이나 사진 여러 장을 고르면 얼굴만 저절로 오려 드려요. 누구신지는 직접 적으시면 돼요. (얼굴 자리만 찾고, 누구인지 알아보지는 않아요.)',
+    '예시 교인을 2분으로 줄였어요.'
+  ]],
   ['v7', '2026.12.4', [
     '첫 화면 위쪽에 ‘앱 설치’ 단추를 넣었어요. 안드로이드는 누르면 바로 설치되고, 아이폰은 설치 방법이 나와요.',
     '‘사진 넣기’를 ‘사진 찍기’로 이름을 바꾸고, 아래 메뉴 그림도 카메라로 바꿨어요.'
@@ -2774,6 +3029,12 @@ async function boot() {
   let list = [];
   try { list = await DB.all(); } catch (e) {}
   setPeople(Array.isArray(list) ? list : []);
+  if (!settings.demo2) {   // v8: 예시 교인을 2분으로 줄였어요. 예전에 넣어 둔 나머지 예시 교인만 지워요.
+    const keep = new Set(DEMO.map(d => d[0]));
+    const extra = demoPeople().filter(p => !keep.has(p.name)).map(p => p.id);
+    if (extra.length) { try { await DB.delMany(extra); removePeople(extra); } catch (e) {} }
+    settings.demo2 = true; saveSettings();
+  }
   if (!state.people.length && !settings.seeded) {
     await seedDemo();
     settings.seeded = true;
@@ -2788,7 +3049,7 @@ async function boot() {
   if (saved && typeof saved === 'object' && saved.seenVer !== APP_VER) toast('새 버전(' + APP_VER + ')이 적용됐어요. 바뀐 점은 위쪽 ‘새 소식’에서 볼 수 있어요.');
   if (settings.seenVer !== APP_VER) { settings.seenVer = APP_VER; saveSettings(); }
 }
-window.__sarang = { state, quiz, crop, parseFilename, buildBackup, importBackup, onBulkFiles, startCrop, frameRect, get settings() { return settings; } };
+window.__sarang = { state, quiz, crop, parseFilename, buildBackup, importBackup, onBulkFiles, onFaceFiles, onPdfFile, parseCaption, startCrop, frameRect, get settings() { return settings; } };
 boot();
 })();
 </script>
